@@ -1,0 +1,38 @@
+name: Deploy backend to Cloud Run
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets GitHub prove its identity to Google (no stored keys)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/88541126584/locations/global/workloadIdentityPools/github/providers/drawai-repo
+          service_account: github-deployer@drawai-a65263.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # Env vars such as GOOGLE_API_KEY are kept from the existing service.
+      - name: Deploy
+        run: >-
+          gcloud run deploy drawai
+          --source backend
+          --project drawai-a65263
+          --region europe-west1
+          --quiet

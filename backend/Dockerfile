@@ -20,8 +20,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY . .
 
-# Expose port (Railway uses PORT env variable)
+# Expose port (Cloud Run/Railway set the PORT env variable)
 EXPOSE 8080
 
 # Run the application
-CMD gunicorn app:app --bind 0.0.0.0:${PORT:-8080}
+CMD exec gunicorn app:app --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 8 --timeout 0
